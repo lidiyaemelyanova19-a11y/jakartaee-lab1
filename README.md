@@ -12,7 +12,7 @@
 
 ## Стек и версии
 
-- JDK **21** (Temurin 21.0.13.1) — GlassFish 7 не работает на JDK 24+.
+- JDK **21** (Temurin 21.0.13.1).
 - GlassFish **7.1.1** (Jakarta EE 10).
 - PostgreSQL **17**, порт **5433**, пользователь `postgres` / пароль `postgres`.
 - Maven **3.9.9** (сборка WAR).
@@ -73,7 +73,7 @@ Copy-Item tools\..\labs\philipp\lab1-jakartaee\target\autoservice\WEB-INF\lib\po
 & "$gf\bin\asadmin.bat" ping-connection-pool autoservicePool
 ```
 
-Те же действия можно сделать мышью в консоли администратора:
+Аналогично в консоли администратора:
 *Resources → JDBC → JDBC Connection Pools → New*, затем *JDBC Resources → New* с JNDI-именем `jdbc/autoserviceDS`.
 
 ## 4. Сборка и деплой (без IDE)

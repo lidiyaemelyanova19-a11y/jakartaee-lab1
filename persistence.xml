@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             version="3.0">
+
+    <persistence-unit name="autoservicePU" transaction-type="JTA">
+        <jta-data-source>jdbc/autoserviceDS</jta-data-source>
+        <class>ru.ssau.aks.autoservice.entity.Car</class>
+        <class>ru.ssau.aks.autoservice.entity.RepairOrder</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+        <properties>
+            <property name="eclipselink.logging.level" value="FINE"/>
+            <property name="eclipselink.ddl-generation" value="none"/>
+        </properties>
+    </persistence-unit>
+</persistence>

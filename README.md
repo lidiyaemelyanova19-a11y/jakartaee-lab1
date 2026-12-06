@@ -1,7 +1,6 @@
-# Практическая работа №1 - Jakarta EE (автосервис)
-# Выполнили студенты гр. 6131 , Емельянова Лидия и Шпренгель Филипп
+# Практическая работа №1 — Jakarta EE (автосервис)
 
-Приложение "Автосервис" с типовой трёхслойной архитектурой:
+Приложение «Автосервис» с типовой трёхслойной архитектурой:
 
 | Слой | Технология | Где лежит |
 |---|---|---|
@@ -9,7 +8,7 @@
 | Бизнес-логика | сессионные `@Stateless` EJB | `src/main/java/ru/ssau/aks/autoservice/service` |
 | Представление | Jakarta Server Faces 4.0 + CDI-бины | `src/main/webapp`, `.../web` |
 
-Сервер приложений - **GlassFish 7.1.1**, деплой выполняется **из командной строки (`asadmin`)**, без IDE.
+Сервер приложений — **GlassFish 7.1.1**, деплой выполняется **из командной строки (`asadmin`)**, без IDE.
 
 ## Стек и версии
 
@@ -18,7 +17,7 @@
 - PostgreSQL **17**, порт **5433**, пользователь `postgres` / пароль `postgres`.
 - Maven **3.9.9** (сборка WAR).
 
-Все инструменты лежат в репозитории: `tools/jdk21`, `tools/glassfish7`, `tools/maven`, СУБД - в `%LOCALAPPDATA%\aks2026\pgsql`.
+Инструменты ставятся отдельно: JDK 21 (Temurin), GlassFish 7.1.1, Apache Maven 3.9.x, PostgreSQL 17. Ниже их пути обозначены как `<JDK21>`, `<GlassFish>`, `<Maven>`.
 
 ## 1. Запуск СУБД
 
@@ -44,8 +43,8 @@ $rt = "$env:LOCALAPPDATA\aks2026"
 ## 2. Запуск GlassFish
 
 ```powershell
-$env:JAVA_HOME = "C:\Users\mrsvo\Desktop\Stud\АКС_2026\tools\jdk21"
-$gf = "C:\Users\mrsvo\Desktop\Stud\АКС_2026\tools\glassfish7\glassfish"
+$env:JAVA_HOME = "<JDK21>"
+$gf = "<GlassFish>"
 & "$gf\bin\asadmin.bat" start-domain domain1
 ```
 
@@ -54,11 +53,11 @@ $gf = "C:\Users\mrsvo\Desktop\Stud\АКС_2026\tools\glassfish7\glassfish"
 Драйвер PostgreSQL должен быть виден серверу:
 
 ```powershell
-Copy-Item tools\..\labs\philipp\lab1-jakartaee\target\autoservice\WEB-INF\lib\postgresql-42.7.4.jar `
-          "$gf\domains\domain1\lib\ext\" -Force
+# драйвер уже лежит в собранном WAR: target\autoservice\WEB-INF\lib\
+Copy-Item target\autoservice\WEB-INF\lib\postgresql-42.7.4.jar "$gf\domains\domain1\lib\" -Force
 ```
 
-(либо проще - положить `postgresql-42.7.4.jar` в `glassfish/domains/domain1/lib/` до запуска домена).
+(либо проще — положить `postgresql-42.7.4.jar` в `glassfish/domains/domain1/lib/` до запуска домена).
 
 ## 3. Настройка JDBC через asadmin
 
@@ -80,8 +79,8 @@ Copy-Item tools\..\labs\philipp\lab1-jakartaee\target\autoservice\WEB-INF\lib\po
 ## 4. Сборка и деплой (без IDE)
 
 ```powershell
-$env:JAVA_HOME = "C:\Users\mrsvo\Desktop\Stud\АКС_2026\tools\jdk21"
-tools\maven\bin\mvn.cmd -q clean package
+$env:JAVA_HOME = "<JDK21>"
+& "<Maven>\bin\mvn.cmd" -q clean package
 & "$gf\bin\asadmin.bat" deploy --force=true --name autoservice target\autoservice.war
 ```
 
@@ -97,8 +96,8 @@ tools\maven\bin\mvn.cmd -q clean package
 
 ## 5. Что показывает приложение
 
-- **Автомобили** (`/cars.xhtml`) - список, добавление, редактирование, удаление (CRUD).
-- **Заказ-наряды** (`/orders.xhtml`) - CRUD, выбор автомобиля из справочника, статусы, даты, стоимость.
+- **Автомобили** (`/cars.xhtml`) — список, добавление, редактирование, удаление (CRUD).
+- **Заказ-наряды** (`/orders.xhtml`) — CRUD, выбор автомобиля из справочника, статусы, даты, стоимость.
 
 ## Структура проекта
 

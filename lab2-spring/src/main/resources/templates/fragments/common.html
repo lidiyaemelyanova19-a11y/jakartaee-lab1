@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<body>
+
+<header th:fragment="header" class="topbar">
+    <span class="logo">АКС 2026 · Практика №2</span>
+    <nav>
+        <a th:href="@{/}">Главная</a>
+        <a th:href="@{/cars}">Автомобили</a>
+        <a th:href="@{/orders}">Заказ-наряды</a>
+    </nav>
+</header>
+
+<footer th:fragment="footer">Самарский университет · группа 6131-010402D · 2026</footer>
+
+</body>
+</html>

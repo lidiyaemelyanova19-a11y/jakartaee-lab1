@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      lang="ru">
+<h:head>
+    <meta charset="UTF-8"/>
+    <title>Автомобили — АКС 2026</title>
+    <h:outputStylesheet name="css/app.css"/>
+</h:head>
+<h:body>
+    <header class="topbar">
+        <span class="logo">АКС 2026 · Практика №4</span>
+        <nav>
+            <h:link outcome="/index" value="Главная"/>
+            <h:link outcome="/cars" value="Автомобили"/>
+            <h:link outcome="/orders" value="Заказ-наряды"/>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Автомобили</h1>
+        <h:messages globalOnly="true" styleClass="messages" errorClass="error" infoClass="info"/>
+
+        <h:form id="carForm" styleClass="card">
+            <h2>#{carBean.editMode ? 'Редактирование автомобиля' : 'Новый автомобиль'}</h2>
+            <div class="grid">
+                <label for="vin">VIN</label>
+                <h:inputText id="vin" value="#{carBean.draft.vin}" required="true" maxlength="17"/>
+
+                <label for="brand">Марка</label>
+                <h:inputText id="brand" value="#{carBean.draft.brand}" required="true" maxlength="50"/>
+
+                <label for="model">Модель</label>
+                <h:inputText id="model" value="#{carBean.draft.model}" required="true" maxlength="50"/>
+
+                <label for="plate">Госномер</label>
+                <h:inputText id="plate" value="#{carBean.draft.plate}" required="true" maxlength="12"/>
+
+                <label for="year">Год выпуска</label>
+                <h:inputText id="year" value="#{carBean.draft.year}"/>
+
+                <label for="owner">Владелец</label>
+                <h:inputText id="owner" value="#{carBean.draft.ownerName}" required="true" maxlength="120"/>
+            </div>
+            <div class="actions">
+                <h:commandButton value="#{carBean.editMode ? 'Сохранить' : 'Добавить'}"
+                                 action="#{carBean.save}" styleClass="btn"/>
+                <h:commandButton value="Очистить" action="#{carBean.cancel}"
+                                 immediate="true" rendered="#{carBean.editMode}" styleClass="btn secondary"/>
+            </div>
+        </h:form>
+
+        <h:form id="carList">
+            <h:dataTable value="#{carBean.cars}" var="c" styleClass="table" headerClass="th" rowClasses="odd,even">
+                <h:column>
+                    <f:facet name="header">Марка / модель</f:facet>
+                    #{c.brand} #{c.model}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Госномер</f:facet>
+                    #{c.plate}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">VIN</f:facet>
+                    #{c.vin}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Год</f:facet>
+                    #{c.year}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Владелец</f:facet>
+                    #{c.ownerName}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Действия</f:facet>
+                    <h:commandLink value="Изменить" action="#{carBean.edit(c.id)}" styleClass="link"/>
+                    <h:commandLink value="Удалить" action="#{carBean.delete(c.id)}" styleClass="link danger"
+                                   onclick="return confirm('Удалить автомобиль и связанные заказ-наряды?');"/>
+                </h:column>
+            </h:dataTable>
+            <p class="hint">Всего записей: #{carBean.cars.size()}</p>
+        </h:form>
+    </main>
+
+    <footer>Самарский университет · группа 6131-010402D · 2026</footer>
+</h:body>
+</html>

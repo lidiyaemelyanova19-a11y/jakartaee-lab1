@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      lang="ru">
+<h:head>
+    <meta charset="UTF-8"/>
+    <title>Заказ-наряды — АКС 2026</title>
+    <h:outputStylesheet name="css/app.css"/>
+</h:head>
+<h:body>
+    <header class="topbar">
+        <span class="logo">АКС 2026 · Практика №4</span>
+        <nav>
+            <h:link outcome="/index" value="Главная"/>
+            <h:link outcome="/cars" value="Автомобили"/>
+            <h:link outcome="/orders" value="Заказ-наряды"/>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Заказ-наряды</h1>
+        <h:messages globalOnly="true" styleClass="messages" errorClass="error" infoClass="info"/>
+
+        <h:form id="orderForm" styleClass="card">
+            <h2>#{orderBean.editMode ? 'Редактирование заказ-наряда' : 'Новый заказ-наряд'}</h2>
+            <div class="grid">
+                <label for="car">Автомобиль</label>
+                <h:selectOneMenu id="car" value="#{orderBean.selectedCarId}" required="true">
+                    <f:selectItem itemLabel="— выберите —" itemValue="#{null}"/>
+                    <f:selectItems value="#{orderBean.cars}" var="c"
+                                   itemLabel="#{c.brand} #{c.model} (#{c.plate})"
+                                   itemValue="#{c.id}"/>
+                </h:selectOneMenu>
+
+                <label for="description">Описание работ</label>
+                <h:inputTextarea id="description" value="#{orderBean.draft.description}"
+                                 required="true" rows="3" cols="50" maxlength="500"/>
+
+                <label for="status">Статус</label>
+                <h:selectOneMenu id="status" value="#{orderBean.draft.status}" required="true">
+                    <f:selectItems value="#{orderBean.statuses}"/>
+                </h:selectOneMenu>
+
+                <label for="openedAt">Дата открытия</label>
+                <h:inputText id="openedAt" type="date" value="#{orderBean.draft.openedAt}"
+                             converter="localDateConverter"/>
+
+                <label for="closedAt">Дата закрытия</label>
+                <h:inputText id="closedAt" type="date" value="#{orderBean.draft.closedAt}"
+                             converter="localDateConverter"/>
+
+                <label for="cost">Стоимость, ₽</label>
+                <h:inputText id="cost" value="#{orderBean.draft.cost}"/>
+            </div>
+            <div class="actions">
+                <h:commandButton value="#{orderBean.editMode ? 'Сохранить' : 'Добавить'}"
+                                 action="#{orderBean.save}" styleClass="btn"/>
+                <h:commandButton value="Очистить" action="#{orderBean.cancel}"
+                                 immediate="true" rendered="#{orderBean.editMode}" styleClass="btn secondary"/>
+            </div>
+        </h:form>
+
+        <h:form id="orderList">
+            <h:dataTable value="#{orderBean.orders}" var="o" styleClass="table" headerClass="th" rowClasses="odd,even">
+                <h:column>
+                    <f:facet name="header">№</f:facet>
+                    #{o.id}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Автомобиль</f:facet>
+                    #{o.car.brand} #{o.car.model} (#{o.car.plate})
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Работы</f:facet>
+                    #{o.description}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Статус</f:facet>
+                    <span class="badge status-#{o.status}">#{o.status}</span>
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Открыт</f:facet>
+                    #{o.openedAt}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Закрыт</f:facet>
+                    #{o.closedAt}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Стоимость</f:facet>
+                    #{o.cost}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Действия</f:facet>
+                    <h:commandLink value="Изменить" action="#{orderBean.edit(o.id)}" styleClass="link"/>
+                    <h:commandLink value="Удалить" action="#{orderBean.delete(o.id)}" styleClass="link danger"
+                                   onclick="return confirm('Удалить заказ-наряд?');"/>
+                </h:column>
+            </h:dataTable>
+            <p class="hint">Всего записей: #{orderBean.orders.size()}</p>
+        </h:form>
+    </main>
+
+    <footer>Самарский университет · группа 6131-010402D · 2026</footer>
+</h:body>
+</html>

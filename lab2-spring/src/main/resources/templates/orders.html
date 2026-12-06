@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Заказ-наряды — АКС 2026</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/common :: header}"></div>
+
+<main>
+    <h1>Заказ-наряды</h1>
+
+    <form class="card" th:action="@{/orders}" th:object="${order}" method="post">
+        <h2 th:text="${editing} ? 'Редактирование заказ-наряда' : 'Новый заказ-наряд'">Новый заказ-наряд</h2>
+        <input type="hidden" th:field="*{id}"/>
+        <div class="grid">
+            <label for="carId">Автомобиль</label>
+            <select id="carId" name="carId" required>
+                <option value="">— выберите —</option>
+                <option th:each="c : ${cars}" th:value="${c.id}"
+                        th:selected="${carId != null and c.id == carId}"
+                        th:text="${c.brand} + ' ' + ${c.model} + ' (' + ${c.plate} + ')'">Lada Vesta</option>
+            </select>
+
+            <label for="description">Описание работ</label>
+            <textarea id="description" th:field="*{description}" required rows="3" maxlength="500"></textarea>
+
+            <label for="status">Статус</label>
+            <select id="status" th:field="*{status}" required>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}">NEW</option>
+            </select>
+
+            <label for="openedAt">Дата открытия</label>
+            <input id="openedAt" type="date" th:field="*{openedAt}"/>
+
+            <label for="closedAt">Дата закрытия</label>
+            <input id="closedAt" type="date" th:field="*{closedAt}"/>
+
+            <label for="cost">Стоимость, ₽</label>
+            <input id="cost" type="number" step="0.01" th:field="*{cost}"/>
+        </div>
+        <div class="actions">
+            <button class="btn" type="submit" th:text="${editing} ? 'Сохранить' : 'Добавить'">Добавить</button>
+            <a class="btn secondary" th:if="${editing}" th:href="@{/orders}">Отмена</a>
+        </div>
+    </form>
+
+    <table class="table">
+        <thead>
+        <tr class="th">
+            <th>№</th>
+            <th>Автомобиль</th>
+            <th>Работы</th>
+            <th>Статус</th>
+            <th>Открыт</th>
+            <th>Закрыт</th>
+            <th>Стоимость</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="o : ${orders}">
+            <td th:text="${o.id}">1</td>
+            <td th:text="${o.car.brand} + ' ' + ${o.car.model} + ' (' + ${o.car.plate} + ')'">Lada Vesta</td>
+            <td th:text="${o.description}">ТО-2</td>
+            <td><span class="badge" th:classappend="'status-' + ${o.status}" th:text="${o.status}">NEW</span></td>
+            <td th:text="${o.openedAt}">2026-11-19</td>
+            <td th:text="${o.closedAt} ?: '—'">—</td>
+            <td th:text="${o.cost} ?: '—'">0</td>
+            <td>
+                <a class="link" th:href="@{/orders(edit=${o.id})}">Изменить</a>
+                <form style="display:inline" th:action="@{'/orders/' + ${o.id} + '/delete'}" method="post"
+                      onsubmit="return confirm('Удалить заказ-наряд?');">
+                    <button class="link danger" type="submit">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="hint">Всего записей: <span th:text="${#lists.size(orders)}">0</span></p>
+</main>
+
+<div th:replace="~{fragments/common :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      lang="ru">
+<h:head>
+    <meta charset="UTF-8"/>
+    <title>Автосервис — практическая работа №1</title>
+    <h:outputStylesheet name="css/app.css"/>
+</h:head>
+<h:body>
+    <header class="topbar">
+        <span class="logo">АКС 2026 · Практика №4</span>
+        <nav>
+            <h:link outcome="/index" value="Главная"/>
+            <h:link outcome="/cars" value="Автомобили"/>
+            <h:link outcome="/orders" value="Заказ-наряды"/>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Автосервис «Самара-Моторс»</h1>
+        <p class="lead">
+            Учебное приложение на Jakarta EE 10: JavaServer Faces (представление),
+            сессионные EJB (бизнес-слой), JPA/EclipseLink (слой данных), PostgreSQL.
+            Развёрнуто на GlassFish 7.
+        </p>
+
+        <div class="cards">
+            <section class="card">
+                <h2>Автомобили</h2>
+                <p>Справочник клиентских автомобилей: VIN, марка, модель, госномер, год выпуска, владелец.</p>
+                <h:link outcome="/cars" value="Открыть список →" styleClass="btn"/>
+            </section>
+            <section class="card">
+                <h2>Заказ-наряды</h2>
+                <p>Работы по автомобилям: описание, статус, даты открытия и закрытия, стоимость.</p>
+                <h:link outcome="/orders" value="Открыть список →" styleClass="btn"/>
+            </section>
+        </div>
+
+        <section class="card muted">
+            <h2>Архитектура</h2>
+            <ul>
+                <li><b>Слой данных:</b> сущности <code>Car</code>, <code>RepairOrder</code> (JPA, @Entity + @NamedQuery).</li>
+                <li><b>Бизнес-слой:</b> <code>@Stateless</code> EJB <code>CarService</code>, <code>RepairOrderService</code>.</li>
+                <li><b>Слой представления:</b> JSF-страницы + CDI-бины <code>CarBean</code>, <code>RepairOrderBean</code>.</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>Самарский университет · группа 6131-010402D · 2026</footer>
+</h:body>
+</html>

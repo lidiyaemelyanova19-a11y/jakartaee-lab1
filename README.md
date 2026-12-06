@@ -1,124 +1,99 @@
-# Практическая работа №1 — Jakarta EE (автосервис)
+# АКС 2026 — практические работы 1–4
 
-Приложение «Автосервис» с типовой трёхслойной архитектурой:
+Дисциплина «Архитектура корпоративных систем». Совместная работа: Шпренгель Ф. Ю., Емельянова Л. С., группа 6131-010402D.
 
-| Слой | Технология | Где лежит |
+Предметная область — автосервис: справочник автомобилей (`cars`) и заказы-наряды на ремонт (`repair_orders`).
+
+## Структура репозитория
+
+| Каталог | Практика | Технологии |
 |---|---|---|
-| Данные | JPA (EclipseLink) + PostgreSQL | `src/main/java/ru/ssau/aks/autoservice/entity` |
-| Бизнес-логика | сессионные `@Stateless` EJB | `src/main/java/ru/ssau/aks/autoservice/service` |
-| Представление | Jakarta Server Faces 4.0 + CDI-бины | `src/main/webapp`, `.../web` |
+| `lab1-jakartaee/` | №1. Приложение с типовой архитектурой JakartaEE | JSF 4, сессионные EJB, JPA (EclipseLink), GlassFish 7, PostgreSQL |
+| `lab2-spring/` | №2. Приложение на Spring | Spring Boot 3.3, Spring Data JPA / Hibernate, Spring MVC, Thymeleaf |
+| `lab3-rest/` | №3. RESTful веб-сервис | Spring REST, JSON + XML, XSLT, `<?xml-stylesheet?>` в ответах |
+| `lab4-jms/` | №4. Java Message Service | JMS (GlassFish OpenMQ), MDB, журнал `change_log`, JavaMail |
 
-Сервер приложений — **GlassFish 7.1.1**, деплой выполняется **из командной строки (`asadmin`)**, без IDE.
+Каждый каталог — самостоятельный Maven-проект со своим `README.md`, `pom.xml` и скриптами БД в `db/`.
 
-## Стек и версии
+## Что нужно для запуска
 
-- JDK **21** (Temurin 21.0.13.1).
-- GlassFish **7.1.1** (Jakarta EE 10).
-- PostgreSQL **17**, порт **5433**, пользователь `postgres` / пароль `postgres`.
-- Maven **3.9.9** (сборка WAR).
+- **JDK 21** (`JAVA_HOME` должен указывать на него; JDK 24 с GlassFish 7 не работает)
+- **Maven 3.9+**
+- **PostgreSQL** (в примерах — порт 5433, пользователь/пароль `postgres`/`postgres`)
+- **GlassFish 7.1** — для практик №1 и №4
+- **SMTP-сервер** — для практики №4 (подойдёт Mailpit: SMTP 1025, веб-интерфейс 8025)
 
-Инструменты ставятся отдельно: JDK 21 (Temurin), GlassFish 7.1.1, Apache Maven 3.9.x, PostgreSQL 17. Ниже их пути обозначены как `<JDK21>`, `<GlassFish>`, `<Maven>`.
+## База данных
 
-## 1. Запуск СУБД
-
-```powershell
-$rt = "$env:LOCALAPPDATA\aks2026"
-& "$rt\pgsql\bin\pg_ctl.exe" -D "$rt\pgdata" -o "-p 5433" -l "$rt\pg.log" -w start
+```bash
+psql -p 5433 -U postgres -c "CREATE DATABASE autoservice;"
+psql -p 5433 -U postgres -d autoservice -f db/01_schema.sql
+psql -p 5433 -U postgres -d autoservice -f db/02_data.sql
 ```
 
-Создание баз (один раз):
+Для практики №4 дополнительно создаётся таблица журнала:
 
-```powershell
-& "$rt\pgsql\bin\createdb.exe" -p 5433 -U postgres autoservice
-& "$rt\pgsql\bin\createdb.exe" -p 5433 -U postgres library
+```bash
+psql -p 5433 -U postgres -d autoservice -f lab4-jms/db/03_changelog.sql
 ```
 
-Схема и данные:
+## Сборка и запуск
 
-```powershell
-& "$rt\pgsql\bin\psql.exe" -h localhost -p 5433 -U postgres -d autoservice -f db/01_schema.sql
-& "$rt\pgsql\bin\psql.exe" -h localhost -p 5433 -U postgres -d autoservice -f db/02_data.sql
+### Практика №1 — JakartaEE
+
+```bash
+cd lab1-jakartaee
+mvn clean package
+asadmin deploy --force=true --name autoservice target/autoservice.war
 ```
 
-## 2. Запуск GlassFish
+Приложение: http://localhost:8080/autoservice/, консоль администратора: http://localhost:4848 (порт 8080 — сервер приложений; приложение разворачивается через `asadmin`, а не из IDE).
 
-```powershell
-$env:JAVA_HOME = "<JDK21>"
-$gf = "<GlassFish>"
-& "$gf\bin\asadmin.bat" start-domain domain1
+### Практика №2 — Spring
+
+```bash
+cd lab2-spring
+mvn clean package
+java -jar target/autoservice-spring.jar
 ```
 
-Консоль администратора: <http://localhost:4848> (логин `admin`, пароль пустой).
+Приложение: http://localhost:8081/
 
-Драйвер PostgreSQL должен быть виден серверу:
+### Практика №3 — REST
 
-```powershell
-# драйвер уже лежит в собранном WAR: target\autoservice\WEB-INF\lib\
-Copy-Item target\autoservice\WEB-INF\lib\postgresql-42.7.4.jar "$gf\domains\domain1\lib\" -Force
+```bash
+cd lab3-rest
+mvn clean package
+java -jar target/autoservice-rest.jar
 ```
 
-(либо проще — положить `postgresql-42.7.4.jar` в `glassfish/domains/domain1/lib/` до запуска домена).
+API: http://localhost:8083/api/cars (JSON по умолчанию), `?format=xml` — XML с XSL-преобразованием, статические XSL — `/xsl/cars.xsl`, `/xsl/orders.xsl`.
 
-## 3. Настройка JDBC через asadmin
+### Практика №4 — JMS
 
-```powershell
-& "$gf\bin\asadmin.bat" create-jdbc-connection-pool `
-    --datasourceclassname org.postgresql.ds.PGSimpleDataSource `
-    --restype javax.sql.DataSource `
-    --property user=postgres:password=postgres:serverName=localhost:portNumber=5433:databaseName=autoservice `
-    autoservicePool
-
-& "$gf\bin\asadmin.bat" create-jdbc-resource --connectionpoolid autoservicePool jdbc/autoserviceDS
-
-& "$gf\bin\asadmin.bat" ping-connection-pool autoservicePool
+```bash
+cd lab4-jms
+mvn clean package
+asadmin deploy --force=true --name autoservice-jms target/autoservice-jms.war
 ```
 
-Аналогично в консоли администратора:
-*Resources → JDBC → JDBC Connection Pools → New*, затем *JDBC Resources → New* с JNDI-именем `jdbc/autoserviceDS`.
+Перед деплоем на сервере создаются админ-объекты JMS (очередь `jms/AutoChangeLogQueue`, тема `jms/AutoNotificationTopic`), фабрика соединений `jms/ChangeLogFactory` и почтовый ресурс `mail/aksMail` — точные команды `asadmin` в `lab4-jms/README.md`.
 
-## 4. Сборка и деплой (без IDE)
+Приложение: http://localhost:8080/autoservice-jms/ — любое изменение данных попадает в таблицу `change_log` и, если событие подходит под правила, отправляется письмо.
 
-```powershell
-$env:JAVA_HOME = "<JDK21>"
-& "<Maven>\bin\mvn.cmd" -q clean package
-& "$gf\bin\asadmin.bat" deploy --force=true --name autoservice target\autoservice.war
-```
+## Порты
 
-Проверка:
-
-```powershell
-& "$gf\bin\asadmin.bat" list-applications
-```
-
-Приложение: <http://localhost:8080/autoservice/>
-
-Остановка домена: `asadmin stop-domain domain1`.
-
-## 5. Что показывает приложение
-
-- **Автомобили** (`/cars.xhtml`) — список, добавление, редактирование, удаление (CRUD).
-- **Заказ-наряды** (`/orders.xhtml`) — CRUD, выбор автомобиля из справочника, статусы, даты, стоимость.
-
-## Структура проекта
-
-```
-lab1-jakartaee/
-├── db/                        SQL-скрипты схемы и данных
-├── pom.xml
-└── src/main/
-    ├── java/ru/ssau/aks/autoservice/
-    │   ├── entity/            Car, RepairOrder (JPA)
-    │   ├── service/           CarService, RepairOrderService (@Stateless EJB)
-    │   └── web/               CarBean, RepairOrderBean, LocalDateConverter (JSF/CDI)
-    ├── resources/META-INF/persistence.xml
-    └── webapp/                JSF-страницы, CSS, web.xml, beans.xml
-```
-
-## Типовые проблемы
-
-| Симптом | Причина / решение |
+| Что | Адрес |
 |---|---|
-| `UnsupportedClassVersionError` при старте домена | GlassFish запущен на JDK 24 — задать `JAVA_HOME` на `tools/jdk21`. |
-| `No suitable driver` / `Connection refused` | Не скопирован драйвер PostgreSQL в `domains/domain1/lib`, либо СУБД не запущена на порту 5433. |
-| `invalid byte sequence for encoding "UTF8"` при `initdb` | Путь к `initdb` содержит кириллицу — использовать ASCII-путь (`%LOCALAPPDATA%\aks2026`). |
-| Пул не пингуется | Проверить `serverName=localhost`, `portNumber=5433`, `databaseName=autoservice`, пароль `postgres`. |
+| GlassFish, консоль администратора | http://localhost:4848 |
+| ПР1 — JakartaEE | http://localhost:8080/autoservice/ |
+| ПР2 — Spring | http://localhost:8081/ |
+| ПР3 — REST | http://localhost:8083/api/cars |
+| ПР4 — JMS | http://localhost:8080/autoservice-jms/ |
+| PostgreSQL | localhost:5433 |
+
+## Замечания по окружению
+
+- `web.xml` и `persistence.xml` для GlassFish 7.1 указываются без `schemaLocation` — иначе сборка падает на валидации схем.
+- После изменения схемы или данных БД домен GlassFish нужно перезапустить: EclipseLink держит кэш второго уровня и отдаёт старые значения.
+- Перед пересборкой war-файла остановите домен, иначе Maven не сможет перезаписать `target/`.

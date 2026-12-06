@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Автосервис — практическая работа №2</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/common :: header}"></div>
+
+<main>
+    <h1>Автосервис «Самара-Моторс»</h1>
+    <p class="lead">
+        Учебное приложение на Spring Boot 3: Spring MVC (представление, Thymeleaf),
+        Spring-бины (бизнес-слой), Spring Data JPA + Hibernate (слой данных), PostgreSQL.
+    </p>
+
+    <div class="cards">
+        <section class="card">
+            <h2>Автомобили</h2>
+            <p>Записей в справочнике: <b th:text="${carsCount}">0</b></p>
+            <a class="btn" th:href="@{/cars}">Открыть список →</a>
+        </section>
+        <section class="card">
+            <h2>Заказ-наряды</h2>
+            <p>Оформленных заказ-нарядов: <b th:text="${ordersCount}">0</b></p>
+            <a class="btn" th:href="@{/orders}">Открыть список →</a>
+        </section>
+    </div>
+
+    <section class="card muted">
+        <h2>Архитектура</h2>
+        <ul>
+            <li><b>Слой данных:</b> сущности <code>Car</code>, <code>RepairOrder</code> (JPA/Hibernate) +
+                Spring Data-репозитории.</li>
+            <li><b>Бизнес-слой:</b> Spring-бины <code>CarService</code>, <code>RepairOrderService</code> с
+                декларативными транзакциями (<code>@Transactional</code>).</li>
+            <li><b>Слой представления:</b> Spring MVC-контроллеры + шаблоны Thymeleaf.</li>
+        </ul>
+    </section>
+</main>
+
+<div th:replace="~{fragments/common :: footer}"></div>
+</body>
+</html>

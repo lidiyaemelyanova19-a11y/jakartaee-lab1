@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Автомобили — АКС 2026</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/common :: header}"></div>
+
+<main>
+    <h1>Автомобили</h1>
+
+    <form class="card" th:action="@{/cars}" th:object="${car}" method="post">
+        <h2 th:text="${editing} ? 'Редактирование автомобиля' : 'Новый автомобиль'">Новый автомобиль</h2>
+        <input type="hidden" th:field="*{id}"/>
+        <div class="grid">
+            <label for="vin">VIN</label>
+            <input id="vin" type="text" th:field="*{vin}" required maxlength="17"/>
+
+            <label for="brand">Марка</label>
+            <input id="brand" type="text" th:field="*{brand}" required maxlength="50"/>
+
+            <label for="model">Модель</label>
+            <input id="model" type="text" th:field="*{model}" required maxlength="50"/>
+
+            <label for="plate">Госномер</label>
+            <input id="plate" type="text" th:field="*{plate}" required maxlength="12"/>
+
+            <label for="year">Год выпуска</label>
+            <input id="year" type="number" th:field="*{year}" min="1950" max="2030"/>
+
+            <label for="ownerName">Владелец</label>
+            <input id="ownerName" type="text" th:field="*{ownerName}" required maxlength="120"/>
+        </div>
+        <div class="actions">
+            <button class="btn" type="submit" th:text="${editing} ? 'Сохранить' : 'Добавить'">Добавить</button>
+            <a class="btn secondary" th:if="${editing}" th:href="@{/cars}">Отмена</a>
+        </div>
+    </form>
+
+    <table class="table">
+        <thead>
+        <tr class="th">
+            <th>Марка / модель</th>
+            <th>Госномер</th>
+            <th>VIN</th>
+            <th>Год</th>
+            <th>Владелец</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${cars}">
+            <td th:text="${c.brand} + ' ' + ${c.model}">Lada Vesta</td>
+            <td th:text="${c.plate}">А123ВС163</td>
+            <td th:text="${c.vin}">XTA…</td>
+            <td th:text="${c.year}">2019</td>
+            <td th:text="${c.ownerName}">Иванов</td>
+            <td>
+                <a class="link" th:href="@{/cars(edit=${c.id})}">Изменить</a>
+                <form style="display:inline" th:action="@{'/cars/' + ${c.id} + '/delete'}" method="post"
+                      onsubmit="return confirm('Удалить автомобиль и связанные заказ-наряды?');">
+                    <button class="link danger" type="submit">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="hint">Всего записей: <span th:text="${#lists.size(cars)}">0</span></p>
+</main>
+
+<div th:replace="~{fragments/common :: footer}"></div>
+</body>
+</html>

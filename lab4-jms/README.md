@@ -53,8 +53,8 @@ tools\mailpit\mailpit.exe
 ## 3. Административные объекты JMS через asadmin
 
 ```powershell
-$env:JAVA_HOME = "C:\Users\mrsvo\Desktop\Stud\АКС_2026\tools\jdk21"
-$gf = "C:\Users\mrsvo\Desktop\Stud\АКС_2026\tools\glassfish7\glassfish"
+$env:JAVA_HOME = "[путь к JDK 21]"
+$gf = "[путь к GlassFish]"
 & "$gf\bin\asadmin.bat" start-domain domain1
 
 # фабрика соединений
@@ -88,7 +88,7 @@ $gf = "C:\Users\mrsvo\Desktop\Stud\АКС_2026\tools\glassfish7\glassfish"
 ## 4. Сборка и деплой
 
 ```powershell
-$env:JAVA_HOME = "C:\Users\mrsvo\Desktop\Stud\АКС_2026\tools\jdk21"
+$env:JAVA_HOME = "[путь к JDK 21]"
 tools\maven\bin\mvn.cmd -q clean package
 & "$gf\bin\asadmin.bat" deploy --force=true --name autoservice-jms target\autoservice-jms.war
 ```

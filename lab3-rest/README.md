@@ -21,8 +21,8 @@ XML-ответы содержат инструкцию `<?xml-stylesheet?>`, п�
 ## Запуск
 
 ```powershell
-$env:JAVA_HOME="C:\Users\mrsvo\Desktop\Stud\АКС_2026\tools\jdk21"
-$env:Path="$env:JAVA_HOME\bin;C:\Users\mrsvo\Desktop\Stud\АКС_2026\tools\maven\bin;$env:Path"
+$env:JAVA_HOME="[путь к JDK 21]"
+$env:Path="$env:JAVA_HOME\bin;[путь к Maven]\bin;$env:Path"
 
 # БД должна быть поднята на порту 5433 (см. корневой README проекта)
 mvn clean package -DskipTests

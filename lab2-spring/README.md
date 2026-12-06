@@ -36,7 +36,7 @@ $rt = "$env:LOCALAPPDATA\aks2026"
 ## 2. Сборка и запуск
 
 ```powershell
-$env:JAVA_HOME = "C:\Users\mrsvo\Desktop\Stud\АКС_2026\tools\jdk21"
+$env:JAVA_HOME = "[путь к JDK 21]"
 tools\maven\bin\mvn.cmd -q clean package -DskipTests
 & "$env:JAVA_HOME\bin\java.exe" -jar target\autoservice-spring.jar
 ```
